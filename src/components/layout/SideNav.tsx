@@ -1,5 +1,5 @@
 import { openProxyManagement } from '../../utils/proxyManagementNavigation';
-import { Settings, Rocket, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2 } from 'lucide-react';
+import { Settings, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { containsWithScrollbar } from '../../utils/scrollbarContainment';
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, type CSSProperties } from 'react';
@@ -32,6 +32,7 @@ import {
   useOverrideConfigStore,
 } from '../../override/overrideStore';
 import { AxonHubNavButton } from '../../override/axonhub/AxonHubNavButton';
+import { APP_BRAND_NAME, applyAppBrand, WhenResetLogo } from '../../override/brand/brand';
 import { useApiKeyFunCampaign } from '../../hooks/useApiKeyFunCampaign';
 import './SideNavCampaign.css';
 
@@ -100,7 +101,8 @@ const PAGE_PLATFORM_MAP: Partial<Record<Page, PlatformId>> = {
 };
 
 const APP_DISPLAY_NAME =
-  import.meta.env.VITE_COCKPIT_TOOLS_PROFILE === 'dev' ? 'Cockpit Tools Dev' : 'Cockpit Tools';
+  import.meta.env.VITE_COCKPIT_TOOLS_PROFILE === 'dev' ? `${APP_BRAND_NAME} Dev` : APP_BRAND_NAME;
+applyAppBrand();
 
 const CLASSIC_NAV_MIN_SCALE = 0.85;
 const CLASSIC_NAV_SCALE_EPSILON = 0.004;
@@ -952,7 +954,7 @@ export function SideNav({
             onClick={handleLogoClick}
             title={hasBreakoutSession ? t('breakout.resumeGameNav', '继续游戏') : undefined}
           >
-            <Rocket size={isClassicLayout ? classicBrandLogoIconSize : 20} />
+            <WhenResetLogo size={isClassicLayout ? classicBrandLogoIconSize : 20} />
             {hasBreakoutSession && <span className="rocket-session-indicator" aria-hidden="true" />}
             {!hasBreakoutSession && easterEggClickCount > 0 && (
               <span className="rocket-click-count">{easterEggClickCount}</span>
