@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "dashboardDefaultAllAccounts": true,
+  "showTopPromo": false,
+  "showApiRelay": false,
+  "showMorePlatforms": false,
+  "visiblePlatforms": [
+    "claude_manager",
+    "codex",
+    "codex_api_service",
+    "antigravity",
+    "antigravity_ide"
+  ]
+}

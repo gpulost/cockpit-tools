@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { invoke } from '@tauri-apps/api/core';
 import { ALL_PLATFORM_IDS, isMenuVisiblePlatform, MENU_VISIBLE_PLATFORM_IDS, PlatformId } from '../types/platform';
+import {
+  isPlatformHiddenByOverride,
+  mergeTrayPayloadWithOverride,
+  subscribeOverrideConfigChanges,
+} from '../override/overrideStore';
 import { persistPlatformLayout, readPlatformLayout } from '../utils/uiPreferences';
 
 const LEGACY_TRAY_CORE_IDS: PlatformId[] = ['antigravity', 'codex', 'github-copilot', 'windsurf'];
@@ -167,6 +172,7 @@ export function makeGroupEntryId(groupId: string): PlatformLayoutEntryId {
  * 后台自动活动统一用这个入口判断是否跳过某平台，避免各处重复读取 store。
  */
 export function isPlatformDisabled(platformId: string): boolean {
+  if (isPlatformHiddenByOverride(platformId)) return true;
   return (usePlatformLayoutStore.getState().disabledPlatformIds as readonly string[]).includes(platformId);
 }
 
@@ -1127,6 +1133,7 @@ function syncTrayLayoutToBackend(
     | 'disabledPlatformIds'
   >,
 ) {
+  state = mergeTrayPayloadWithOverride(state);
   invoke('save_tray_platform_layout', {
     sortMode: state.traySortMode,
     orderedPlatformIds: state.orderedPlatformIds,
@@ -1945,4 +1952,5 @@ if (typeof window !== 'undefined') {
   window.setTimeout(() => {
     usePlatformLayoutStore.getState().syncTrayLayout();
   }, 0);
+  subscribeOverrideConfigChanges(() => scheduleTrayLayoutSync(usePlatformLayoutStore.getState()));
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { useOverrideConfigStore } from '../../override/overrideStore';
 import { usePlatformLayoutStore } from '../../stores/usePlatformLayoutStore';
 import { isPlatformAvailable, type PlatformId } from '../../types/platform';
 
@@ -22,8 +23,9 @@ export function PlatformSettingsSection({
   const disabled = usePlatformLayoutStore((state) =>
     state.disabledPlatformIds.includes(platformId),
   );
+  const hiddenByOverride = useOverrideConfigStore((state) => state.hiddenPlatformIds.includes(platformId));
 
-  if (disabled || !isPlatformAvailable(platformId)) {
+  if (disabled || hiddenByOverride || !isPlatformAvailable(platformId)) {
     return null;
   }
 

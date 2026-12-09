@@ -20,6 +20,7 @@ import { StartupPageSetting } from "./settings/StartupPageSetting";
 import { ThemeColorSetting } from './settings/ThemeColorSetting';
 import { AppBackgroundSettings } from './settings/AppBackgroundSettings';
 import { DataDirectorySetting } from './settings/DataDirectorySetting';
+import { OverrideConfigSetting } from '../override/OverrideConfigSetting';
 import { SettingsCodexPlatformPanel } from "./SettingsCodexPlatformPanel";
 import { SettingsT3codePlatformPanel } from "./settings/SettingsT3codePlatformPanel";
 import { SettingsOrcaPlatformPanel } from "./settings/SettingsOrcaPlatformPanel";
@@ -1071,6 +1072,8 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <FloatingCardShowSetting />
 
               <DataDirectorySetting />
+
+              <OverrideConfigSetting />
 
               <div className="settings-row">
                 <div className="row-label">

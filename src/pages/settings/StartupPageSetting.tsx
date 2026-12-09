@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { SingleSelectDropdown } from '../../components/SingleSelectDropdown';
+import { isApiRelayAllowed, useOverrideConfigStore } from '../../override/overrideStore';
 import { MENU_VISIBLE_PLATFORM_IDS, PLATFORM_PAGE_MAP } from '../../types/platform';
 import { getPlatformLabel } from '../../utils/platformMeta';
 
@@ -8,6 +9,9 @@ export function StartupPageSetting({ value, onChange }: {
   onChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
+  const overrideHidden = useOverrideConfigStore((state) => state.hiddenPlatformIds);
+  const relayAllowed = useOverrideConfigStore((state) => isApiRelayAllowed(state.config));
+  const visiblePlatforms = MENU_VISIBLE_PLATFORM_IDS.filter((id) => !overrideHidden.includes(id));
   return (
     <div className="settings-row">
       <div className="row-label">
@@ -22,7 +26,7 @@ export function StartupPageSetting({ value, onChange }: {
           options={[
             { value: 'last', label: t('settings.general.startupPageLast') },
             { value: 'dashboard', label: t('nav.dashboard') },
-            ...MENU_VISIBLE_PLATFORM_IDS.map((platform) => ({
+            ...visiblePlatforms.map((platform) => ({
               value: PLATFORM_PAGE_MAP[platform],
               label: platform === 'codex_api_service'
                 ? t('settings.general.startupPageCodexApi') : getPlatformLabel(platform, t),
@@ -30,7 +34,7 @@ export function StartupPageSetting({ value, onChange }: {
             { value: 'instances', label: t('nav.instances') },
             { value: 'wakeup', label: t('nav.wakeup') },
             { value: '2fa', label: t('nav.2faManager') },
-            { value: 'api-relay', label: t('nav.apiRelay') },
+            ...(relayAllowed ? [{ value: 'api-relay', label: t('nav.apiRelay') }] : []),
             { value: 'manual', label: t('nav.manual') },
             { value: 'settings', label: t('nav.settings') },
           ]}

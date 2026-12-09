@@ -33,6 +33,7 @@ import { useMinimaxCodeAccountStore } from '../stores/useMinimaxCodeAccountStore
 import { useZedAccountStore } from '../stores/useZedAccountStore';
 import { useSponsorStore } from '../stores/useSponsorStore';
 import { useRemoteConfigStore } from '../stores/useRemoteConfigStore';
+import { isDashboardDefaultAllAccounts, subscribeOverrideConfigChanges } from '../override/overrideStore';
 import {
   API_RELAY_LAYOUT_ENTRY_ID,
   ApiRelayLayoutEntryId,
@@ -181,7 +182,8 @@ export function DashboardPage({
   const { t } = useTranslation();
   const antigravityRuntimeTarget = useAntigravityRuntimeTarget();
   const relayBalanceDisabled = useCodexRelayBalanceDisabled();
-  const [showAllAccounts, setShowAllAccounts] = React.useState(false);
+  const [showAllAccounts, setShowAllAccounts] = React.useState(isDashboardDefaultAllAccounts);
+  React.useEffect(() => subscribeOverrideConfigChanges((cfg) => setShowAllAccounts(isDashboardDefaultAllAccounts(cfg))), []);
   const [prefetchLoading, setPrefetchLoading] = React.useState(true);
 
   const [tagModalState, setTagModalState] = React.useState<{ accountId: string; platform: PlatformId | 'codebuddy_cn'; tags: string[] } | null>(null);

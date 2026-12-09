@@ -1,4 +1,8 @@
 import { create } from 'zustand';
+import {
+  getOverrideHiddenPlatformIds,
+  subscribeOverrideConfigChanges,
+} from '../override/overrideStore';
 import type { PlatformId } from '../types/platform';
 import type { RemoteConfigState } from '../types/remoteConfig';
 import {
@@ -30,7 +34,7 @@ interface RemoteConfigStoreState {
 
 export const useRemoteConfigStore = create<RemoteConfigStoreState>((set) => ({
   state: EMPTY_STATE,
-  hiddenPlatformIds: [],
+  hiddenPlatformIds: getOverrideHiddenPlatformIds(),
   loading: false,
   initialized: false,
   lastError: null,
@@ -43,7 +47,7 @@ export const useRemoteConfigStore = create<RemoteConfigStoreState>((set) => ({
         : await getRemoteConfigState();
       set({
         state: nextState,
-        hiddenPlatformIds: nextState.hiddenPlatformIds,
+        hiddenPlatformIds: Array.from(new Set([...nextState.hiddenPlatformIds, ...getOverrideHiddenPlatformIds()])),
         loading: false,
         initialized: true,
         lastError: null,
@@ -55,9 +59,15 @@ export const useRemoteConfigStore = create<RemoteConfigStoreState>((set) => ({
         loading: false,
         initialized: true,
         lastError: String(error),
-        hiddenPlatformIds: current.state.hiddenPlatformIds,
+        hiddenPlatformIds: Array.from(new Set([...current.state.hiddenPlatformIds, ...getOverrideHiddenPlatformIds()])),
       }));
       return EMPTY_STATE;
     }
   },
 }));
+
+subscribeOverrideConfigChanges((_config, overrideHidden) => {
+  useRemoteConfigStore.setState((current) => ({
+    hiddenPlatformIds: Array.from(new Set([...current.state.hiddenPlatformIds, ...overrideHidden])),
+  }));
+});

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isApiRelayAllowed, subscribeOverrideConfigChanges } from '../override/overrideStore';
 import type { SponsorModuleState } from '../types/sponsor';
 import {
   forceRefreshSponsorModuleState,
@@ -23,6 +24,10 @@ export const useSponsorStore = create<SponsorStoreState>((set) => ({
   initialized: false,
 
   fetchState: async (force = false) => {
+    if (!isApiRelayAllowed()) {
+      set({ state: EMPTY_STATE, loading: false, initialized: true });
+      return EMPTY_STATE;
+    }
     set({ loading: true });
     try {
       const nextState = force
@@ -48,3 +53,11 @@ export const useSponsorStore = create<SponsorStoreState>((set) => ({
     }
   },
 }));
+
+subscribeOverrideConfigChanges((config) => {
+  if (!isApiRelayAllowed(config)) {
+    useSponsorStore.setState({ state: EMPTY_STATE, loading: false, initialized: true });
+  } else if (!useSponsorStore.getState().state.sponsorModule) {
+    void useSponsorStore.getState().fetchState();
+  }
+});

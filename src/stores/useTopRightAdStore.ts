@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isTopPromoAllowed, subscribeOverrideConfigChanges } from '../override/overrideStore';
 import type { TopRightAdState } from '../types/topRightAd';
 import { forceRefreshTopRightAdState, getTopRightAdState } from '../services/topRightAdService';
 
@@ -64,7 +65,7 @@ function persistTopRightAdState(state: TopRightAdState): void {
   }
 }
 
-const initialTopRightAdState = loadCachedTopRightAdState();
+const initialTopRightAdState = isTopPromoAllowed() ? loadCachedTopRightAdState() : EMPTY_STATE;
 
 export const useTopRightAdStore = create<TopRightAdStoreState>((set, get) => ({
   state: initialTopRightAdState,
@@ -101,3 +102,11 @@ export const useTopRightAdStore = create<TopRightAdStoreState>((set, get) => ({
     }
   },
 }));
+
+subscribeOverrideConfigChanges((config) => {
+  if (!isTopPromoAllowed(config)) {
+    useTopRightAdStore.setState({ state: EMPTY_STATE, loading: false, initialized: true });
+  } else {
+    void useTopRightAdStore.getState().fetchState();
+  }
+});

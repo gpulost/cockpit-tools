@@ -26,6 +26,11 @@ import { useGlobalModal } from '../../hooks/useGlobalModal';
 import { getPlatformLabel, renderPlatformIcon } from '../../utils/platformMeta';
 import { partitionSideNavEntries, resolveClassicPlatformSections } from '../../utils/sideNavPlatformEntries';
 import { useRemoteConfigStore } from '../../stores/useRemoteConfigStore';
+import {
+  isMorePlatformsAllowed,
+  resolveSideNavEntriesWithOverride,
+  useOverrideConfigStore,
+} from '../../override/overrideStore';
 import { useApiKeyFunCampaign } from '../../hooks/useApiKeyFunCampaign';
 import './SideNavCampaign.css';
 
@@ -212,6 +217,8 @@ export function SideNav({
     apiRelayEntryOrder,
   } = usePlatformLayoutStore();
   const remoteHiddenPlatformIds = useRemoteConfigStore((state) => state.hiddenPlatformIds);
+  const overrideConfig = useOverrideConfigStore((state) => state.config);
+  const morePlatformsVisible = isMorePlatformsAllowed(overrideConfig);
 
   const currentPlatformId = isAntigravitySuitePage(page)
     ? 'antigravity'
@@ -332,7 +339,7 @@ export function SideNav({
 
   const { sidebar: sidebarMenuEntries, more: classicMoreEntries } = useMemo(() => {
     const legacy = partitionSideNavEntries(orderedEntriesWithChildren, sidebarSet, sideNavLayoutMode);
-    if (!isClassicLayout) return legacy;
+    if (!isClassicLayout) return resolveSideNavEntriesWithOverride(orderedEntries, legacy, overrideConfig);
 
     const platformEntries = orderedEntriesWithChildren.filter((entry) => entry.kind === 'platform');
     const byId = new Map<string, SideNavEntry>(platformEntries.map((entry) => [entry.id, entry]));
@@ -344,8 +351,8 @@ export function SideNav({
     const sidebar = resolve(sections.sidebar);
     const relayIndex = legacy.sidebar.findIndex((entry) => entry.kind === 'api-relay');
     if (relayIndex >= 0) sidebar.splice(relayIndex, 0, legacy.sidebar[relayIndex]);
-    return { sidebar, more: resolve(sections.more) };
-  }, [orderedEntriesWithChildren, sidebarSet, sideNavLayoutMode, isClassicLayout, classicPlatformSections]);
+    return resolveSideNavEntriesWithOverride(orderedEntries, { sidebar, more: resolve(sections.more) }, overrideConfig);
+  }, [orderedEntries, orderedEntriesWithChildren, sidebarSet, sideNavLayoutMode, isClassicLayout, classicPlatformSections, overrideConfig]);
 
   const navigateToPlatform = useCallback((platformId: PlatformId) => {
     setPage(PLATFORM_PAGE_MAP[platformId]);
@@ -1022,6 +1029,7 @@ export function SideNav({
 
         <button
           ref={moreButtonRef}
+          style={!morePlatformsVisible ? { display: 'none' } : undefined}
           className={`nav-item ${showMore || isMoreActive ? 'active' : ''}`}
           onClick={() => setShowMore((prev) => !prev)}
           title={t('nav.morePlatforms', '更多平台')}

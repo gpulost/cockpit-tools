@@ -191,6 +191,7 @@ const settings = {
   'agtools.ui_config.v1': {
     valid: jsonObject, event: 'agtools:ui-time-display-changed',
   },
+  'agtools.fork.override_config.v1': { valid: jsonObject },
   'agtools.side_nav.layout.v1': {
     valid: (value: string) => value === 'classic' || value === 'original',
     event: 'agtools:side-nav-preferences-changed',
