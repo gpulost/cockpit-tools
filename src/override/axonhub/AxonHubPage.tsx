@@ -5,20 +5,17 @@ import {
   deleteAxonHubKey,
   formatAxonHubRemaining,
   getAxonHubConfig,
-  refreshAxonHub,
   revealAxonHubKey,
   saveAxonHubSettings,
   sumAxonHubCostRemaining,
   upsertAxonHubKey,
   type AxonHubAccountView,
   type AxonHubConfigView,
-  type AxonHubRefreshResult,
 } from './axonhubService';
+import { AXONHUB_AUTO_REFRESH_MS, useAxonHubStore } from './useAxonHubStore';
 import './AxonHubPage.css';
 
-const AUTO_REFRESH_MS = 5 * 60 * 1000;
-
-let cachedResult: AxonHubRefreshResult | null = null;
+const AUTO_REFRESH_MS = AXONHUB_AUTO_REFRESH_MS;
 
 interface KeyFormState {
   id?: string;
@@ -41,27 +38,17 @@ function statusText(account: AxonHubAccountView): string | null {
 export function AxonHubPage() {
   const { t } = useTranslation();
   const [config, setConfig] = useState<AxonHubConfigView | null>(null);
-  const [result, setResult] = useState<AxonHubRefreshResult | null>(cachedResult);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const result = useAxonHubStore((state) => state.result);
+  const loading = useAxonHubStore((state) => state.loading);
+  const refreshError = useAxonHubStore((state) => state.error);
+  const refresh = useAxonHubStore((state) => state.refresh);
+  const ensureFresh = useAxonHubStore((state) => state.ensureFresh);
+  const [actionError, setError] = useState('');
+  const error = actionError || refreshError;
   const [showSettings, setShowSettings] = useState(false);
   const [settingsDraft, setSettingsDraft] = useState({ baseUrl: '', quotaEndpoint: '' });
   const [form, setForm] = useState<KeyFormState | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const next = await refreshAxonHub();
-      cachedResult = next;
-      setResult(next);
-    } catch (reason) {
-      setError(String(reason));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   const loadConfig = useCallback(async () => {
     try {
@@ -76,10 +63,10 @@ export function AxonHubPage() {
 
   useEffect(() => {
     void loadConfig();
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), AUTO_REFRESH_MS);
+    void ensureFresh(60 * 1000);
+    const timer = window.setInterval(() => void ensureFresh(), AUTO_REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [loadConfig, refresh]);
+  }, [loadConfig, ensureFresh]);
 
   const applyConfig = async (action: () => Promise<AxonHubConfigView>) => {
     setError('');

@@ -11,6 +11,7 @@ const pageSizeKey = buildPaginationPageSizeStorageKey('dashboard');
 interface AccountCard {
   id: string;
   platformId: PlatformId;
+  header?: ReactNode;
   render: () => ReactNode;
 }
 
@@ -59,11 +60,11 @@ export function DashboardAllAccounts({ accounts, loading }: {
         </div>
       )}
       <div className="dashboard-all-accounts-grid" aria-busy={loading}>
-        {pageItems.map(({ id, platformId, render }) => (
+        {pageItems.map(({ id, platformId, header, render }) => (
           <article className="dashboard-all-accounts-item" key={`${platformId}:${id}`}>
             <h2 className="dashboard-all-accounts-platform">
-              {renderPlatformIcon(platformId, 16)}
-              {getPlatformLabel(platformId, t)}
+              {header ?? renderPlatformIcon(platformId, 16)}
+              {header ? null : getPlatformLabel(platformId, t)}
             </h2>
             {render()}
           </article>

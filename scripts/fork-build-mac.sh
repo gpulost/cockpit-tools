@@ -13,6 +13,9 @@ PROFILE_FLAG="--debug"
 PROFILE_DIR="debug"
 if [ "${1:-}" = "--release" ]; then PROFILE_FLAG=""; PROFILE_DIR="release"; fi
 
+# Stale per-build copies of the main crate (~4 GB each) and old bundles fill the disk fast.
+rm -rf "target/$PROFILE_DIR/build/cockpit-tools" "target/$PROFILE_DIR/bundle"
+
 npm run build
 npm run tauri -- build $PROFILE_FLAG --bundles app --no-sign \
   --config src-tauri/tauri.fork.conf.json \

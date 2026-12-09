@@ -34,6 +34,7 @@ import { useZedAccountStore } from '../stores/useZedAccountStore';
 import { useSponsorStore } from '../stores/useSponsorStore';
 import { useRemoteConfigStore } from '../stores/useRemoteConfigStore';
 import { isDashboardDefaultAllAccounts, subscribeOverrideConfigChanges } from '../override/overrideStore';
+import { useAxonHubDashboardCards } from '../override/axonhub/AxonHubDashboardCards';
 import {
   API_RELAY_LAYOUT_ENTRY_ID,
   ApiRelayLayoutEntryId,
@@ -3698,6 +3699,7 @@ export function DashboardPage({
   };
 
   const antigravityPlatform = remoteHiddenPlatformSet.has('antigravity') ? 'antigravity_ide' : 'antigravity';
+  const axonHubCards = useAxonHubDashboardCards(showAllAccounts, onNavigate);
   const allAccountCards = showAllAccounts ? [
     ...dashboardAccountCards(antigravityPlatform, agAccounts, renderAgAccountContent),
     ...dashboardAccountCards('codex', codexAccounts, renderCodexAccountContent),
@@ -3719,7 +3721,7 @@ export function DashboardPage({
     ),
     ...dashboardAccountCards('workbuddy', workbuddyAccounts, renderWorkbuddyAccountContent),
     ...dashboardAccountCards('minimaxcode', minimaxCodeAccounts, renderMinimaxCodeAccountContent),
-  ].filter((account) => !remoteHiddenPlatformSet.has(account.platformId)) : [];
+  ].filter((account) => !remoteHiddenPlatformSet.has(account.platformId)).concat(axonHubCards) : [];
 
   return (
     <main className="main-content dashboard-page fade-in">
