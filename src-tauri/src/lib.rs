@@ -8,6 +8,7 @@ mod models;
 mod modules;
 mod utils;
 mod frontend_smoke;
+mod fork_axonhub;
 
 #[cfg(windows)]
 pub fn try_run_antigravity_background_worker() -> Option<i32> {
@@ -1176,6 +1177,8 @@ pub fn run() {
             commands::announcement::announcement_sync_sponsor_routes,
             commands::remote_config::remote_config_get_state,
             commands::remote_config::remote_config_force_refresh,
+            fork_axonhub::axonhub_get_config, fork_axonhub::axonhub_save_settings, fork_axonhub::axonhub_upsert_key,
+            fork_axonhub::axonhub_delete_key, fork_axonhub::axonhub_reveal_key, fork_axonhub::axonhub_refresh,
             // Group Commands
             commands::group::get_group_settings,
             commands::group::save_group_settings,

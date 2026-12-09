@@ -20,6 +20,8 @@ export interface OverrideConfig {
   showApiRelay: boolean;
   /** 是否展示左侧「更多平台」按钮（默认 false） */
   showMorePlatforms: boolean;
+  /** 是否展示左侧 AxonHub 入口（默认 true） */
+  showAxonHub: boolean;
   /** 允许展示的平台白名单；为 null 时不限制平台列表 */
   visiblePlatforms: PlatformId[] | null;
 }
@@ -53,6 +55,7 @@ export function parseOverridePatch(raw: unknown): OverrideConfigPatch {
   if (typeof record.showMorePlatforms === 'boolean') {
     patch.showMorePlatforms = record.showMorePlatforms;
   }
+  if (typeof record.showAxonHub === 'boolean') patch.showAxonHub = record.showAxonHub;
   if (Object.prototype.hasOwnProperty.call(record, 'visiblePlatforms')) {
     if (record.visiblePlatforms === null) {
       patch.visiblePlatforms = null;
@@ -76,6 +79,7 @@ export function resolveOverrideConfig(
     showTopPromo: patch.showTopPromo ?? base.showTopPromo,
     showApiRelay: patch.showApiRelay ?? base.showApiRelay,
     showMorePlatforms: patch.showMorePlatforms ?? base.showMorePlatforms,
+    showAxonHub: patch.showAxonHub ?? base.showAxonHub,
     visiblePlatforms: rawVisible === null || rawVisible === undefined ? null : [...rawVisible],
   };
 }
@@ -88,6 +92,7 @@ export const DEFAULT_OVERRIDE_CONFIG: OverrideConfig = (() => {
     showTopPromo: parsed.showTopPromo ?? false,
     showApiRelay: parsed.showApiRelay ?? false,
     showMorePlatforms: parsed.showMorePlatforms ?? false,
+    showAxonHub: parsed.showAxonHub ?? true,
     visiblePlatforms:
       parsed.visiblePlatforms !== undefined
         ? parsed.visiblePlatforms
@@ -125,6 +130,10 @@ export function isApiRelayAllowed(config = getOverrideConfigSnapshot()): boolean
 
 export function isMorePlatformsAllowed(config = getOverrideConfigSnapshot()): boolean {
   return !config.enabled || config.showMorePlatforms;
+}
+
+export function isAxonHubAllowed(config = getOverrideConfigSnapshot()): boolean {
+  return config.enabled && config.showAxonHub;
 }
 
 export function isDashboardDefaultAllAccounts(config = getOverrideConfigSnapshot()): boolean {

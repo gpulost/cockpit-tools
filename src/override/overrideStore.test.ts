@@ -4,6 +4,7 @@ import {
   computeOverrideHiddenPlatformIds,
   DEFAULT_OVERRIDE_CONFIG,
   isApiRelayAllowed,
+  isAxonHubAllowed,
   isDashboardDefaultAllAccounts,
   isMorePlatformsAllowed,
   isTopPromoAllowed,
@@ -18,6 +19,7 @@ test('default override config hides red-boxed items and enables all-accounts das
   assert.equal(isTopPromoAllowed(DEFAULT_OVERRIDE_CONFIG), false);
   assert.equal(isApiRelayAllowed(DEFAULT_OVERRIDE_CONFIG), false);
   assert.equal(isMorePlatformsAllowed(DEFAULT_OVERRIDE_CONFIG), false);
+  assert.equal(isAxonHubAllowed(DEFAULT_OVERRIDE_CONFIG), true);
 
   const hidden = computeOverrideHiddenPlatformIds(DEFAULT_OVERRIDE_CONFIG);
   assert.equal(hidden.includes('claude_manager'), false);
@@ -37,6 +39,7 @@ test('disabling override config restores upstream behavior', () => {
   assert.equal(isTopPromoAllowed(disabled), true);
   assert.equal(isApiRelayAllowed(disabled), true);
   assert.equal(isMorePlatformsAllowed(disabled), true);
+  assert.equal(isAxonHubAllowed(disabled), false);
   assert.deepEqual(computeOverrideHiddenPlatformIds(disabled), []);
 });
 

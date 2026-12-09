@@ -191,6 +191,26 @@ export function OverrideConfigSetting() {
             </div>
           </div>
 
+          <div className="settings-row" style={{ padding: '6px 0 0', border: 'none' }}>
+            <div className="row-label">
+              <div className="row-title">{t('settings.override.showAxonHub', '显示 AxonHub 入口')}</div>
+              <div className="row-desc">
+                {t('settings.override.showAxonHubDesc', '左侧栏显示 AxonHub，查看各 Key 剩余额度与可用模型。')}
+              </div>
+            </div>
+            <div className="row-control">
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={config.showAxonHub}
+                  disabled={saving}
+                  onChange={(e) => void updateConfig({ showAxonHub: e.target.checked })}
+                />
+                <span className="slider"></span>
+              </label>
+            </div>
+          </div>
+
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '6px' }}>
             <div
               style={{

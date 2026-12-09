@@ -1,0 +1,308 @@
+.axonhub-page .axonhub-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.axonhub-page .header-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.axonhub-page .header-action-btn.active {
+  border-color: var(--primary, #3b82f6);
+  color: var(--primary, #3b82f6);
+}
+
+.axonhub-spin {
+  animation: axonhub-spin 0.9s linear infinite;
+}
+
+@keyframes axonhub-spin {
+  to { transform: rotate(360deg); }
+}
+
+.axonhub-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 28px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-light, rgba(128, 128, 128, 0.18));
+}
+
+.axonhub-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.axonhub-summary-label,
+.axonhub-card-label {
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-summary-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.axonhub-summary-meta {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-warn,
+.axonhub-card-status {
+  color: #b45309;
+}
+
+.axonhub-error {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #b91c1c;
+  border: 1px solid color-mix(in srgb, #b91c1c 30%, transparent);
+  font-size: 13px;
+}
+
+.axonhub-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-light, rgba(128, 128, 128, 0.18));
+}
+
+.axonhub-settings label,
+.axonhub-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-settings input,
+.axonhub-modal input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light, rgba(128, 128, 128, 0.3));
+  background: var(--bg-secondary, transparent);
+  color: var(--text-primary, inherit);
+  font-size: 13px;
+}
+
+.axonhub-settings-footer,
+.axonhub-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.axonhub-modal-footer {
+  justify-content: flex-end;
+}
+
+.axonhub-settings-footer code {
+  font-size: 11px;
+  color: var(--text-secondary, #6b7280);
+  word-break: break-all;
+}
+
+.axonhub-empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary, #6b7280);
+  border: 1px dashed var(--border-light, rgba(128, 128, 128, 0.3));
+  border-radius: 14px;
+}
+
+.axonhub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.axonhub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-light, rgba(128, 128, 128, 0.18));
+}
+
+.axonhub-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.axonhub-card-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.axonhub-card-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.axonhub-suffix {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light, rgba(128, 128, 128, 0.25));
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-badge-both {
+  border-color: color-mix(in srgb, #16a34a 40%, transparent);
+  color: #15803d;
+}
+
+.axonhub-card-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.axonhub-card-amount {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.axonhub-card-amount.empty {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-card-status,
+.axonhub-card-note,
+.axonhub-card-muted {
+  margin: 0;
+  font-size: 12px;
+}
+
+.axonhub-card-note,
+.axonhub-card-muted {
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-models {
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.axonhub-models summary {
+  cursor: pointer;
+}
+
+.axonhub-models ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.axonhub-card-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-secondary, #6b7280);
+  border-top: 1px dashed var(--border-light, rgba(128, 128, 128, 0.2));
+  padding-top: 8px;
+}
+
+.axonhub-card-buttons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.axonhub-card-buttons button,
+.axonhub-modal-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.axonhub-card-buttons button:hover,
+.axonhub-modal-head button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.axonhub-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.axonhub-modal {
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.axonhub-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.axonhub-modal-head h3 {
+  margin: 0;
+  font-size: 15px;
+}

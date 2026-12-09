@@ -31,6 +31,7 @@ import {
   resolveSideNavEntriesWithOverride,
   useOverrideConfigStore,
 } from '../../override/overrideStore';
+import { AxonHubNavButton } from '../../override/axonhub/AxonHubNavButton';
 import { useApiKeyFunCampaign } from '../../hooks/useApiKeyFunCampaign';
 import './SideNavCampaign.css';
 
@@ -1026,6 +1027,8 @@ export function SideNav({
             </button>
           );
         })}
+
+        <AxonHubNavButton page={page} setPage={setPage} isClassicLayout={isClassicLayout} showClassicLabels={showClassicLabels} iconSize={isClassicLayout ? classicMainIconSize : 20} />
 
         <button
           ref={moreButtonRef}

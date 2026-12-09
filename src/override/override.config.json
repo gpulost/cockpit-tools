@@ -4,6 +4,7 @@
   "showTopPromo": false,
   "showApiRelay": false,
   "showMorePlatforms": false,
+  "showAxonHub": true,
   "visiblePlatforms": [
     "claude_manager",
     "codex",

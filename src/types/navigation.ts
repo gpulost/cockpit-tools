@@ -38,7 +38,8 @@ export type Page =
   | 'verification'
   | 'proxy-management'
   | '2fa'
-  | 'settings';
+  | 'settings'
+  | 'axonhub';
 
 /** Pages that tray / floating-card restore may navigate to after main-window recreate. */
 export const MAIN_WINDOW_NAVIGABLE_PAGES: readonly Page[] = [

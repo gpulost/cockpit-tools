@@ -142,6 +142,7 @@ import {
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })),
 );
+const AxonHubPage = lazy(() => import('./override/axonhub/AxonHubPage'));
 const AccountsPage = lazy(() =>
   import('./pages/AccountsPage').then((module) => ({ default: module.AccountsPage })),
 );
@@ -294,6 +295,7 @@ const RENDERABLE_PAGE_VALUES: readonly Page[] = [
   '2fa',
   'manual',
   'settings',
+  'axonhub',
 ];
 const RENDERABLE_PAGE_SET = new Set<string>(RENDERABLE_PAGE_VALUES.filter(isPageAvailable));
 
@@ -3767,6 +3769,9 @@ function MainApp() {
           </VisibleBootPage>
           <VisibleBootPage when={page === 'api-relay'}>
             <ApiKeyFunPage />
+          </VisibleBootPage>
+          <VisibleBootPage when={page === 'axonhub'}>
+            <AxonHubPage />
           </VisibleBootPage>
           <VisibleBootPage when={page === 'overview'}>
             <AccountsPage onNavigate={setPage} />
