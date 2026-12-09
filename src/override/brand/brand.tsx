@@ -1,4 +1,5 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { installI18nOverrides } from './i18nOverrides';
 
 export const APP_BRAND_NAME = 'WhenReset';
 
@@ -6,6 +7,7 @@ let applied = false;
 
 /** Apply the fork's display name to the document and main window title (runtime only). */
 export function applyAppBrand(): void {
+  installI18nOverrides();
   if (applied || typeof document === 'undefined') return;
   applied = true;
   document.title = APP_BRAND_NAME;
