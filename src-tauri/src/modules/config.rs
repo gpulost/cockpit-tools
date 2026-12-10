@@ -846,7 +846,7 @@ fn default_diagnostics_error_reporting_debug() -> bool {
     false
 }
 fn default_language() -> String {
-    "zh-cn".to_string()
+    crate::fork_axonhub::detect_system_language()
 }
 fn default_default_terminal() -> String {
     "system".to_string()

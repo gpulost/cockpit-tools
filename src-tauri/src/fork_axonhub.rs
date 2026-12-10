@@ -119,15 +119,15 @@ fn read_config() -> Result<StoredConfig, String> {
     let path = config_path()?;
     match std::fs::read_to_string(&path) {
         Ok(raw) if raw.trim().is_empty() => Ok(StoredConfig::default()),
-        Ok(raw) => serde_json::from_str(&raw).map_err(|e| format!("AxonHub 配置格式无效: {e}")),
+        Ok(raw) => serde_json::from_str(&raw).map_err(|e| format!("Invalid AxonHub config format: {e}")),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(StoredConfig::default()),
-        Err(e) => Err(format!("读取 AxonHub 配置失败: {e}")),
+        Err(e) => Err(format!("Failed to read AxonHub config: {e}")),
     }
 }
 
 fn write_config(config: &StoredConfig) -> Result<(), String> {
     let path = config_path()?;
-    let raw = serde_json::to_string_pretty(config).map_err(|e| format!("序列化 AxonHub 配置失败: {e}"))?;
+    let raw = serde_json::to_string_pretty(config).map_err(|e| format!("Failed to serialize AxonHub config: {e}"))?;
     atomic_write::write_secret_string_atomic(&path, &raw)
 }
 
@@ -163,7 +163,7 @@ fn to_view(config: &StoredConfig) -> Result<ConfigView, String> {
 }
 
 fn mutate_config(edit: impl FnOnce(&mut StoredConfig) -> Result<(), String>) -> Result<ConfigView, String> {
-    let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub 配置锁不可用".to_string())?;
+    let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub config lock unavailable".to_string())?;
     let mut config = read_config()?;
     edit(&mut config)?;
     write_config(&config)?;
@@ -294,7 +294,7 @@ fn http_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(REQUEST_TIMEOUT_SECS))
         .build()
-        .map_err(|e| format!("创建 HTTP 客户端失败: {e}"))
+        .map_err(|e| format!("Failed to create HTTP client: {e}"))
 }
 
 async fn check_models(client: &reqwest::Client, base_url: &str, key: &str) -> ModelsCheck {
@@ -330,7 +330,7 @@ async fn check_models(client: &reqwest::Client, base_url: &str, key: &str) -> Mo
                 .unwrap_or_default();
             ModelsCheck::Ok(models)
         }
-        Err(e) => ModelsCheck::Error(format!("解析模型列表失败: {e}")),
+        Err(e) => ModelsCheck::Error(format!("Failed to parse model list: {e}")),
     }
 }
 
@@ -340,13 +340,13 @@ async fn fetch_quota(client: &reqwest::Client, endpoint: &str) -> Result<(Vec<Re
     if !status.is_success() {
         return Err(format!("HTTP {}", status.as_u16()));
     }
-    let body: Value = response.json().await.map_err(|e| format!("解析额度数据失败: {e}"))?;
+    let body: Value = response.json().await.map_err(|e| format!("Failed to parse quota data: {e}"))?;
     Ok((parse_remote_accounts(&body), json_str(&body, "last_poll_at")))
 }
 
 #[tauri::command]
 pub async fn axonhub_get_config() -> Result<ConfigView, String> {
-    let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub 配置锁不可用".to_string())?;
+    let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub config lock unavailable".to_string())?;
     to_view(&read_config()?)
 }
 
@@ -375,7 +375,7 @@ pub async fn axonhub_upsert_key(
                 .keys
                 .iter_mut()
                 .find(|k| k.id == existing_id)
-                .ok_or_else(|| "未找到要编辑的 Key".to_string())?;
+                .ok_or_else(|| "Key to edit was not found".to_string())?;
             entry.name = name;
             entry.note = note;
             if let Some(k) = new_key {
@@ -383,9 +383,9 @@ pub async fn axonhub_upsert_key(
             }
             return Ok(());
         }
-        let k = new_key.ok_or_else(|| "请填写 API Key".to_string())?;
+        let k = new_key.ok_or_else(|| "API key is required".to_string())?;
         if config.keys.iter().any(|item| item.key == k) {
-            return Err("该 Key 已存在".to_string());
+            return Err("API key already exists".to_string());
         }
         config.keys.push(StoredKey {
             id: uuid::Uuid::new_v4().to_string(),
@@ -407,19 +407,19 @@ pub async fn axonhub_delete_key(id: String) -> Result<ConfigView, String> {
 
 #[tauri::command]
 pub async fn axonhub_reveal_key(id: String) -> Result<String, String> {
-    let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub 配置锁不可用".to_string())?;
+    let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub config lock unavailable".to_string())?;
     read_config()?
         .keys
         .into_iter()
         .find(|k| k.id == id)
         .map(|k| k.key)
-        .ok_or_else(|| "未找到该 Key".to_string())
+        .ok_or_else(|| "Key not found".to_string())
 }
 
 #[tauri::command]
 pub async fn axonhub_refresh() -> Result<RefreshResult, String> {
     let config = {
-        let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub 配置锁不可用".to_string())?;
+        let _guard = FILE_LOCK.lock().map_err(|_| "AxonHub config lock unavailable".to_string())?;
         read_config()?
     };
     let client = http_client()?;
@@ -458,6 +458,74 @@ pub async fn axonhub_refresh() -> Result<RefreshResult, String> {
         quota_last_poll_at,
         refreshed_at: chrono::Utc::now().to_rfc3339(),
     })
+}
+
+pub fn map_locale_to_app_language(raw: &str) -> String {
+    let cleaned = raw
+        .trim()
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .split('@')
+        .next()
+        .unwrap_or("")
+        .replace('_', "-")
+        .to_lowercase();
+    if cleaned.is_empty() || cleaned == "c" || cleaned == "posix" {
+        return "en".to_string();
+    }
+    if cleaned.starts_with("zh") {
+        if cleaned.contains("hant")
+            || cleaned.contains("-tw")
+            || cleaned.contains("-hk")
+            || cleaned.contains("-mo")
+        {
+            return "zh-tw".to_string();
+        }
+        return "zh-cn".to_string();
+    }
+    if cleaned.starts_with("pt") {
+        return "pt-br".to_string();
+    }
+    let primary = cleaned.split('-').next().unwrap_or("");
+    match primary {
+        "en" | "ja" | "es" | "de" | "fr" | "ru" | "ko" | "it" | "tr" | "pl" | "cs" | "vi"
+        | "ar" | "id" => primary.to_string(),
+        _ => "en".to_string(),
+    }
+}
+
+/// Detect the OS preferred language for initial app defaults.
+pub fn detect_system_language() -> String {
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(output) = std::process::Command::new("defaults")
+            .args(["read", "-g", "AppleLanguages"])
+            .output()
+        {
+            if output.status.success() {
+                let stdout = String::from_utf8_lossy(&output.stdout);
+                for line in stdout.lines() {
+                    let trimmed = line.trim().trim_end_matches(',').trim_matches('"').trim();
+                    if trimmed.is_empty() || trimmed == "(" || trimmed == ")" {
+                        continue;
+                    }
+                    return map_locale_to_app_language(trimmed);
+                }
+            }
+        }
+    }
+
+    for var in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+        if let Ok(val) = std::env::var(var) {
+            let trimmed = val.trim();
+            if !trimmed.is_empty() {
+                return map_locale_to_app_language(trimmed);
+            }
+        }
+    }
+
+    "en".to_string()
 }
 
 #[cfg(test)]
@@ -516,5 +584,17 @@ mod tests {
         assert_eq!(merged[2].source, "remote");
         assert_eq!(merged[2].name, "beta");
         assert_eq!(merged[2].key_id, None);
+    }
+
+    #[test]
+    fn maps_system_locales_to_supported_app_languages() {
+        assert_eq!(map_locale_to_app_language("en-CN"), "en");
+        assert_eq!(map_locale_to_app_language("en_US.UTF-8"), "en");
+        assert_eq!(map_locale_to_app_language("zh-Hans-CN"), "zh-cn");
+        assert_eq!(map_locale_to_app_language("zh_CN.UTF-8"), "zh-cn");
+        assert_eq!(map_locale_to_app_language("zh-Hant-TW"), "zh-tw");
+        assert_eq!(map_locale_to_app_language("ja-JP"), "ja");
+        assert_eq!(map_locale_to_app_language("pt_BR.UTF-8"), "pt-br");
+        assert_eq!(map_locale_to_app_language("C"), "en");
     }
 }

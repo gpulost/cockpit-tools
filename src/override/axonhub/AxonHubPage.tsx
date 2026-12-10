@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Copy, Pencil, Plus, RefreshCw, Settings2, Trash2, X } from 'lucide-react';
 import {
   deleteAxonHubKey,
@@ -24,19 +25,34 @@ interface KeyFormState {
   note: string;
 }
 
-const formatTime = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '';
+const formatTime = (value: string | null | undefined, locale: string) =>
+  value ? new Date(value).toLocaleString(locale || undefined, { hour12: false }) : '';
 
-function statusText(account: AxonHubAccountView): string | null {
-  if (account.modelsStatus === 'invalid') return `Key 无效（${account.modelsError ?? '鉴权失败'}）`;
-  if (account.modelsStatus === 'error') return `模型查询失败：${account.modelsError ?? '未知错误'}`;
-  if (account.quotaStatus === 'stale') return `额度更新失败 · 最近成功 ${formatTime(account.quotaUpdatedAt)}`;
-  if (account.quotaStatus === 'error') return '额度暂时无法查询';
+function statusText(account: AxonHubAccountView, t: TFunction, locale: string): string | null {
+  if (account.modelsStatus === 'invalid') {
+    return t('axonhub.statusKeyInvalid', 'Invalid key ({{error}})', {
+      error: account.modelsError ?? t('axonhub.statusAuthFailed', 'Auth failed'),
+    });
+  }
+  if (account.modelsStatus === 'error') {
+    return t('axonhub.statusModelsError', 'Model check failed: {{error}}', {
+      error: account.modelsError ?? t('axonhub.unknownError', 'Unknown error'),
+    });
+  }
+  if (account.quotaStatus === 'stale') {
+    return t('axonhub.statusQuotaStale', 'Quota refresh failed · last OK {{time}}', {
+      time: formatTime(account.quotaUpdatedAt, locale),
+    });
+  }
+  if (account.quotaStatus === 'error') {
+    return t('axonhub.statusQuotaError', 'Quota temporarily unavailable');
+  }
   return null;
 }
 
 export function AxonHubPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
   const [config, setConfig] = useState<AxonHubConfigView | null>(null);
   const result = useAxonHubStore((state) => state.result);
   const loading = useAxonHubStore((state) => state.loading);
@@ -98,6 +114,10 @@ export function AxonHubPage() {
   );
   const accounts = result?.accounts ?? [];
   const total = sumAxonHubCostRemaining(accounts);
+  const remainingLabels = {
+    unlimited: t('axonhub.unlimited', 'Unlimited'),
+    requestsUnit: t('axonhub.requestsUnit', 'requests'),
+  };
 
   return (
     <main className="main-content axonhub-page fade-in">
@@ -108,11 +128,11 @@ export function AxonHubPage() {
         <div className="axonhub-actions">
           <button type="button" className="header-action-btn" onClick={() => void refresh()} disabled={loading}>
             <RefreshCw size={14} className={loading ? 'axonhub-spin' : undefined} />
-            <span>{t('axonhub.refresh', '刷新')}</span>
+            <span>{t('axonhub.refresh', 'Refresh')}</span>
           </button>
           <button type="button" className="header-action-btn" onClick={() => setForm({ name: '', key: '', note: '' })}>
             <Plus size={14} />
-            <span>{t('axonhub.addKey', '添加 Key')}</span>
+            <span>{t('axonhub.addKey', 'Add Key')}</span>
           </button>
           <button
             type="button"
@@ -120,27 +140,43 @@ export function AxonHubPage() {
             onClick={() => setShowSettings((value) => !value)}
           >
             <Settings2 size={14} />
-            <span>{t('axonhub.settings', '连接设置')}</span>
+            <span>{t('axonhub.settings', 'Connection')}</span>
           </button>
         </div>
       </div>
 
       <div className="axonhub-summary">
         <div className="axonhub-summary-item">
-          <span className="axonhub-summary-label">{t('axonhub.totalRemaining', '合计剩余')}</span>
+          <span className="axonhub-summary-label">{t('axonhub.totalRemaining', 'Total Remaining')}</span>
           <span className="axonhub-summary-value">
             {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(total)}
           </span>
         </div>
         <div className="axonhub-summary-item">
-          <span className="axonhub-summary-label">{t('axonhub.accounts', '账号')}</span>
+          <span className="axonhub-summary-label">{t('axonhub.accounts', 'Accounts')}</span>
           <span className="axonhub-summary-value">{accounts.length}</span>
         </div>
         <div className="axonhub-summary-meta">
-          {result?.quotaLastPollAt && <span>额度服务最近查询 {formatTime(result.quotaLastPollAt)}</span>}
-          {result?.refreshedAt && <span>本机刷新 {formatTime(result.refreshedAt)}</span>}
+          {result?.quotaLastPollAt && (
+            <span>
+              {t('axonhub.quotaLastPoll', 'Quota service polled {{time}}', {
+                time: formatTime(result.quotaLastPollAt, locale),
+              })}
+            </span>
+          )}
+          {result?.refreshedAt && (
+            <span>
+              {t('axonhub.localRefreshed', 'Refreshed {{time}}', {
+                time: formatTime(result.refreshedAt, locale),
+              })}
+            </span>
+          )}
           {result?.quotaConfigured && !result.quotaOk && (
-            <span className="axonhub-warn">额度服务不可用：{result.quotaError ?? '未知错误'}</span>
+            <span className="axonhub-warn">
+              {t('axonhub.quotaUnavailable', 'Quota service unavailable: {{error}}', {
+                error: result.quotaError ?? t('axonhub.unknownError', 'Unknown error'),
+              })}
+            </span>
           )}
         </div>
       </div>
@@ -150,7 +186,7 @@ export function AxonHubPage() {
       {showSettings && (
         <section className="axonhub-settings">
           <label>
-            <span>Base URL（OpenAI 兼容，用于校验 Key 与读取模型列表）</span>
+            <span>{t('axonhub.baseUrlLabel', 'Base URL (OpenAI-compatible, used to validate keys & list models)')}</span>
             <input
               value={settingsDraft.baseUrl}
               placeholder="https://your-axonhub.example.com/v1"
@@ -158,7 +194,7 @@ export function AxonHubPage() {
             />
           </label>
           <label>
-            <span>额度服务 URL（返回 {'{ accounts: [...] }'} 的 JSON 接口，可选）</span>
+            <span>{t('axonhub.quotaEndpointLabel', 'Quota Endpoint URL (JSON returning { accounts: [...] }, optional)')}</span>
             <input
               value={settingsDraft.quotaEndpoint}
               placeholder="http://quota-service.example.com/tokens/api"
@@ -166,7 +202,11 @@ export function AxonHubPage() {
             />
           </label>
           <div className="axonhub-settings-footer">
-            <code>{config?.filePath ? `仅保存在本机：${config.filePath}` : ''}</code>
+            <code>
+              {config?.filePath
+                ? t('axonhub.localOnlyHint', 'Stored locally only: {{path}}', { path: config.filePath })
+                : ''}
+            </code>
             <button
               type="button"
               className="btn btn-primary"
@@ -176,7 +216,7 @@ export function AxonHubPage() {
                 )
               }
             >
-              保存
+              {t('axonhub.save', 'Save')}
             </button>
           </div>
         </section>
@@ -184,14 +224,20 @@ export function AxonHubPage() {
 
       {accounts.length === 0 && !loading ? (
         <div className="axonhub-empty">
-          {t('axonhub.empty', '还没有账号。添加 API Key，或在连接设置里配置额度服务。')}
+          {t('axonhub.empty', 'No accounts yet. Add an API key or configure a quota endpoint in Connection.')}
         </div>
       ) : (
         <div className="axonhub-grid">
           {accounts.map((account) => {
-            const remaining = formatAxonHubRemaining(account);
-            const status = statusText(account);
+            const remaining = formatAxonHubRemaining(account, remainingLabels);
+            const status = statusText(account, t, locale);
             const localKey = account.keyId ? keyById.get(account.keyId) : undefined;
+            const sourceLabel =
+              account.source === 'both'
+                ? t('axonhub.sourceBoth', 'Local Key · Quota')
+                : account.source === 'local'
+                  ? t('axonhub.sourceLocal', 'Local Key')
+                  : t('axonhub.sourceRemote', 'Quota Service');
             return (
               <section className="axonhub-card" key={`${account.keyId ?? 'remote'}:${account.suffix}`}>
                 <div className="axonhub-card-head">
@@ -199,50 +245,69 @@ export function AxonHubPage() {
                     <h3>{account.name}</h3>
                     <span className="axonhub-suffix">…{account.suffix}</span>
                   </div>
-                  <span className={`axonhub-badge axonhub-badge-${account.source}`}>
-                    {account.source === 'both' ? '本地 Key · 额度' : account.source === 'local' ? '本地 Key' : '额度服务'}
-                  </span>
+                  <span className={`axonhub-badge axonhub-badge-${account.source}`}>{sourceLabel}</span>
                 </div>
                 <div className="axonhub-card-balance">
-                  <span className="axonhub-card-label">剩余</span>
+                  <span className="axonhub-card-label">{t('axonhub.remaining', 'Remaining')}</span>
                   <span className={`axonhub-card-amount ${remaining ? '' : 'empty'}`}>
-                    {remaining ?? (account.source === 'local' ? '无额度数据' : '待更新')}
+                    {remaining ??
+                      (account.source === 'local'
+                        ? t('axonhub.noQuotaData', 'No quota data')
+                        : t('axonhub.pending', 'Pending'))}
                   </span>
                 </div>
                 {status && <p className="axonhub-card-status">{status}</p>}
                 {localKey?.note && <p className="axonhub-card-note">{localKey.note}</p>}
                 {Array.isArray(account.models) ? (
                   <details className="axonhub-models">
-                    <summary>支持模型 · {account.models.length}</summary>
+                    <summary>{t('axonhub.modelsSummary', 'Models · {{count}}', { count: account.models.length })}</summary>
                     <ul>
                       {account.models.map((model) => <li key={model}>{model}</li>)}
                     </ul>
                   </details>
                 ) : (
                   <p className="axonhub-card-muted">
-                    {account.modelsStatus === 'skipped' ? '未配置 Base URL，跳过模型查询' : '模型列表暂不可用'}
+                    {account.modelsStatus === 'skipped'
+                      ? t('axonhub.modelsSkipped', 'Base URL not set; skipped model check')
+                      : t('axonhub.modelsUnavailable', 'Model list unavailable')}
                   </p>
                 )}
                 <div className="axonhub-card-footer">
-                  {account.quotaUpdatedAt && <span>额度更新 {formatTime(account.quotaUpdatedAt)}</span>}
+                  {account.quotaUpdatedAt && (
+                    <span>
+                      {t('axonhub.quotaUpdated', 'Quota updated {{time}}', {
+                        time: formatTime(account.quotaUpdatedAt, locale),
+                      })}
+                    </span>
+                  )}
                   {localKey && (
                     <div className="axonhub-card-buttons">
-                      <button type="button" title="复制 Key" onClick={() => void handleCopy(localKey.id)}>
+                      <button
+                        type="button"
+                        title={t('axonhub.copyKey', 'Copy Key')}
+                        onClick={() => void handleCopy(localKey.id)}
+                      >
                         <Copy size={14} />
-                        {copiedId === localKey.id && <span>已复制</span>}
+                        {copiedId === localKey.id && <span>{t('axonhub.copied', 'Copied')}</span>}
                       </button>
                       <button
                         type="button"
-                        title="编辑"
+                        title={t('axonhub.edit', 'Edit')}
                         onClick={() => setForm({ id: localKey.id, name: localKey.name, key: '', note: localKey.note })}
                       >
                         <Pencil size={14} />
                       </button>
                       <button
                         type="button"
-                        title="删除"
+                        title={t('axonhub.delete', 'Delete')}
                         onClick={() => {
-                          if (window.confirm(`删除 Key「${localKey.name || localKey.masked}」？`)) {
+                          if (
+                            window.confirm(
+                              t('axonhub.deleteConfirm', 'Delete key "{{name}}"?', {
+                                name: localKey.name || localKey.masked,
+                              }),
+                            )
+                          ) {
                             void applyConfig(() => deleteAxonHubKey(localKey.id));
                           }
                         }}
@@ -262,15 +327,24 @@ export function AxonHubPage() {
         <div className="axonhub-modal-backdrop" onClick={() => setForm(null)}>
           <div className="axonhub-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="axonhub-modal-head">
-              <h3>{form.id ? '编辑 Key' : '添加 Key'}</h3>
-              <button type="button" onClick={() => setForm(null)} aria-label="关闭"><X size={16} /></button>
+              <h3>{form.id ? t('axonhub.editKeyTitle', 'Edit Key') : t('axonhub.addKeyTitle', 'Add Key')}</h3>
+              <button type="button" onClick={() => setForm(null)} aria-label={t('axonhub.close', 'Close')}>
+                <X size={16} />
+              </button>
             </div>
             <label>
-              <span>名称</span>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="例如 lk" />
+              <span>{t('axonhub.nameLabel', 'Name')}</span>
+              <input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder={t('axonhub.namePlaceholder', 'e.g. lk')}
+              />
             </label>
             <label>
-              <span>API Key{form.id ? '（留空则不修改）' : ''}</span>
+              <span>
+                {t('axonhub.apiKeyLabel', 'API Key')}
+                {form.id ? t('axonhub.apiKeyKeepHint', ' (leave blank to keep unchanged)') : ''}
+              </span>
               <input
                 type="password"
                 autoComplete="off"
@@ -280,12 +354,16 @@ export function AxonHubPage() {
               />
             </label>
             <label>
-              <span>备注</span>
+              <span>{t('axonhub.noteLabel', 'Note')}</span>
               <input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
             </label>
-            <p className="axonhub-card-muted">Key 仅保存在本机数据目录（权限 600），不会上传。</p>
+            <p className="axonhub-card-muted">
+              {t('axonhub.keyStorageHint', 'Keys are stored locally only (mode 0600) and never uploaded.')}
+            </p>
             <div className="axonhub-modal-footer">
-              <button type="button" className="btn btn-secondary" onClick={() => setForm(null)}>取消</button>
+              <button type="button" className="btn btn-secondary" onClick={() => setForm(null)}>
+                {t('axonhub.cancel', 'Cancel')}
+              </button>
               <button
                 type="button"
                 className="btn btn-primary"
@@ -296,7 +374,7 @@ export function AxonHubPage() {
                   ).then((ok) => ok && setForm(null))
                 }
               >
-                保存
+                {t('axonhub.save', 'Save')}
               </button>
             </div>
           </div>

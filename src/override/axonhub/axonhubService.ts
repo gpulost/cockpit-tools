@@ -57,11 +57,19 @@ export const revealAxonHubKey = (id: string) => invoke<string>('axonhub_reveal_k
 
 export const refreshAxonHub = () => invoke<AxonHubRefreshResult>('axonhub_refresh');
 
-export function formatAxonHubRemaining(account: Pick<AxonHubAccountView, 'remaining' | 'quotaType' | 'quotaStatus'>): string | null {
-  if (account.quotaType === 'unlimited' && ['ok', 'stale'].includes(account.quotaStatus ?? '')) return '不限额';
+export function formatAxonHubRemaining(
+  account: Pick<AxonHubAccountView, 'remaining' | 'quotaType' | 'quotaStatus'>,
+  labels?: { unlimited?: string; requestsUnit?: string },
+): string | null {
+  if (account.quotaType === 'unlimited' && ['ok', 'stale'].includes(account.quotaStatus ?? '')) {
+    return labels?.unlimited ?? 'Unlimited';
+  }
   if (account.remaining === null || !Number.isFinite(account.remaining)) return null;
   if (account.quotaType === 'tokens') return `${account.remaining.toLocaleString('en-US')} tokens`;
-  if (account.quotaType === 'requests') return `${account.remaining.toLocaleString('en-US')} 次`;
+  if (account.quotaType === 'requests') {
+    const unit = labels?.requestsUnit ?? 'requests';
+    return `${account.remaining.toLocaleString('en-US')} ${unit}`;
+  }
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(account.remaining);
 }
 

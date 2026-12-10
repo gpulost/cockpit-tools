@@ -56,12 +56,12 @@ export function OverrideConfigSetting() {
       <div className="settings-row" style={{ padding: 0, border: 'none' }}>
         <div className="row-label">
           <div className="row-title">
-            {t('settings.override.title', '覆盖配置（精简展示与默认布局）')}
+            {t('settings.override.title', 'Override Config (Minimal UI & Default Layout)')}
           </div>
           <div className="row-desc">
             {t(
               'settings.override.desc',
-              '内置 src/override/override.config.json 默认隐藏推广、中转站、多余平台及「更多平台」，仪表盘默认平铺展示全部账号。',
+              'Uses src/override/override.config.json to hide promos, API relay, extra platforms, and "More Platforms" by default, and opens Overview in the all-accounts grid.',
             )}
           </div>
         </div>
@@ -72,10 +72,10 @@ export function OverrideConfigSetting() {
               type="button"
               disabled={saving}
               onClick={() => void resetConfig()}
-              title={t('settings.override.resetHint', '恢复 override.config.json 默认配置')}
+              title={t('settings.override.resetHint', 'Restore defaults from override.config.json')}
             >
               <RotateCcw size={14} />
-              {t('settings.override.reset', '恢复默认')}
+              {t('settings.override.reset', 'Reset Defaults')}
             </button>
           )}
           <label className="switch">
@@ -101,12 +101,12 @@ export function OverrideConfigSetting() {
           >
             <div className="row-label">
               <div className="row-title">
-                {t('settings.override.dashboardAllAccounts', '仪表盘默认平铺展示全部账号')}
+                {t('settings.override.dashboardAllAccounts', 'Default Overview to All Accounts Grid')}
               </div>
               <div className="row-desc">
                 {t(
                   'settings.override.dashboardAllAccountsDesc',
-                  '默认开启，打开仪表盘直接并排展示所有账号配额与重置时间卡片。',
+                  'Enabled by default; opens Overview directly in the flat all-accounts card grid.',
                 )}
               </div>
             </div>
@@ -128,10 +128,10 @@ export function OverrideConfigSetting() {
           <div className="settings-row" style={{ padding: '6px 0 0', border: 'none' }}>
             <div className="row-label">
               <div className="row-title">
-                {t('settings.override.showTopPromo', '显示顶部推广')}
+                {t('settings.override.showTopPromo', 'Show Top Promo Banner')}
               </div>
               <div className="row-desc">
-                {t('settings.override.showTopPromoDesc', '默认关闭，隐藏顶部推广横幅。')}
+                {t('settings.override.showTopPromoDesc', 'Off by default; hides the top promotional banner.')}
               </div>
             </div>
             <div className="row-control">
@@ -150,10 +150,10 @@ export function OverrideConfigSetting() {
           <div className="settings-row" style={{ padding: '6px 0 0', border: 'none' }}>
             <div className="row-label">
               <div className="row-title">
-                {t('settings.override.showApiRelay', '显示中转站入口')}
+                {t('settings.override.showApiRelay', 'Show API Relay Entry')}
               </div>
               <div className="row-desc">
-                {t('settings.override.showApiRelayDesc', '默认关闭，隐藏左侧栏与仪表盘「中转站」。')}
+                {t('settings.override.showApiRelayDesc', 'Off by default; hides API Relay from the sidebar and Overview.')}
               </div>
             </div>
             <div className="row-control">
@@ -172,10 +172,10 @@ export function OverrideConfigSetting() {
           <div className="settings-row" style={{ padding: '6px 0 0', border: 'none' }}>
             <div className="row-label">
               <div className="row-title">
-                {t('settings.override.showMorePlatforms', '显示「更多平台」按钮')}
+                {t('settings.override.showMorePlatforms', 'Show "More Platforms" Button')}
               </div>
               <div className="row-desc">
-                {t('settings.override.showMorePlatformsDesc', '默认关闭，隐藏左侧栏「更多平台」按钮。')}
+                {t('settings.override.showMorePlatformsDesc', 'Off by default; hides the "More Platforms" button in the sidebar.')}
               </div>
             </div>
             <div className="row-control">
@@ -193,9 +193,12 @@ export function OverrideConfigSetting() {
 
           <div className="settings-row" style={{ padding: '6px 0 0', border: 'none' }}>
             <div className="row-label">
-              <div className="row-title">{t('settings.override.showAxonHub', '显示 AxonHub 入口')}</div>
+              <div className="row-title">{t('settings.override.showAxonHub', 'Show AxonHub Entry')}</div>
               <div className="row-desc">
-                {t('settings.override.showAxonHubDesc', '左侧栏显示 AxonHub，查看各 Key 剩余额度与可用模型。')}
+                {t(
+                  'settings.override.showAxonHubDesc',
+                  'Shows AxonHub in the sidebar and Overview to track key balances and available models.',
+                )}
               </div>
             </div>
             <div className="row-control">
@@ -223,12 +226,12 @@ export function OverrideConfigSetting() {
             >
               <div>
                 <div className="row-title">
-                  {t('settings.override.visiblePlatforms', '允许展示的平台')}
+                  {t('settings.override.visiblePlatforms', 'Visible Platforms')}
                 </div>
                 <div className="row-desc">
                   {t(
                     'settings.override.visiblePlatformsDesc',
-                    '未勾选的平台将从侧边栏、仪表盘、状态栏浮窗及后台轮询中隐藏。',
+                    'Unselected platforms are hidden from the sidebar, Overview, menu bar card, and background polling.',
                   )}
                 </div>
               </div>
@@ -243,7 +246,7 @@ export function OverrideConfigSetting() {
                     })
                   }
                 >
-                  {t('settings.override.presetCore', '仅核心三项')}
+                  {t('settings.override.presetCore', 'Core Only')}
                 </button>
                 <button
                   type="button"
@@ -251,7 +254,7 @@ export function OverrideConfigSetting() {
                   disabled={saving}
                   onClick={() => void updateConfig({ visiblePlatforms: null })}
                 >
-                  {t('settings.override.presetAll', '允许全部')}
+                  {t('settings.override.presetAll', 'Allow All')}
                 </button>
               </div>
             </div>

@@ -14,21 +14,39 @@ interface DashboardCard {
   render: () => ReactNode;
 }
 
-const formatTime = (value: string | null) =>
-  value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '';
+const formatTime = (value: string | null, locale: string) =>
+  value ? new Date(value).toLocaleString(locale || undefined, { hour12: false }) : '';
 
 function AxonHubDashboardCard({ account, onOpen }: { account: AxonHubAccountView; onOpen: () => void }) {
-  const remaining = formatAxonHubRemaining(account);
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
+  const remaining = formatAxonHubRemaining(account, {
+    unlimited: t('axonhub.unlimited', 'Unlimited'),
+    requestsUnit: t('axonhub.requestsUnit', 'requests'),
+  });
   const problem =
     account.modelsStatus === 'invalid'
-      ? 'Key 无效'
+      ? t('axonhub.statusKeyInvalidShort', 'Invalid key')
       : account.quotaStatus === 'stale'
-        ? '额度更新失败'
+        ? t('axonhub.statusQuotaStaleShort', 'Quota refresh failed')
         : account.quotaStatus === 'error'
-          ? '额度暂不可查'
+          ? t('axonhub.statusQuotaErrorShort', 'Quota unavailable')
           : null;
+  const modelsText = Array.isArray(account.models)
+    ? t('axonhub.modelsCount', '{{count}} models', { count: account.models.length })
+    : '';
+  const updatedText = account.quotaUpdatedAt
+    ? t('axonhub.updatedAt', 'Updated {{time}}', { time: formatTime(account.quotaUpdatedAt, locale) })
+    : '';
+  const metaText = [modelsText, updatedText].filter(Boolean).join(' · ');
+
   return (
-    <div className="account-mini-card" onClick={onOpen} style={{ cursor: 'pointer' }} title="打开 AxonHub">
+    <div
+      className="account-mini-card"
+      onClick={onOpen}
+      style={{ cursor: 'pointer' }}
+      title={t('axonhub.openAxonHub', 'Open AxonHub')}
+    >
       <div className="account-mini-header">
         <div className="account-info-row">
           <span className="account-email" title={account.name}>{account.name}</span>
@@ -39,13 +57,12 @@ function AxonHubDashboardCard({ account, onOpen }: { account: AxonHubAccountView
       <div className="account-mini-quotas">
         <div className="mini-quota-row-stacked">
           <div className="mini-quota-header">
-            <span className="model-name">剩余额度</span>
-            <span className={`model-pct ${remaining ? 'high' : ''}`}>{remaining ?? '暂无数据'}</span>
+            <span className="model-name">{t('axonhub.remainingQuota', 'Remaining Quota')}</span>
+            <span className={`model-pct ${remaining ? 'high' : ''}`}>
+              {remaining ?? t('axonhub.noQuotaData', 'No quota data')}
+            </span>
           </div>
-          <div className="mini-reset-time">
-            {Array.isArray(account.models) ? `支持模型 ${account.models.length} 个` : ''}
-            {account.quotaUpdatedAt ? ` · 更新于 ${formatTime(account.quotaUpdatedAt)}` : ''}
-          </div>
+          {metaText && <div className="mini-reset-time">{metaText}</div>}
         </div>
       </div>
     </div>

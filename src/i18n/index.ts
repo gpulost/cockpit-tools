@@ -58,10 +58,28 @@ const loadedLanguages = new Set<string>();
 let initPromise: Promise<void> | null = null;
 let i18nBootstrapped = false;
 
+function detectSystemLanguage(): string {
+  try {
+    const raw = (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || '';
+    const lower = raw.trim().replace(/_/g, '-').toLowerCase();
+    if (!lower) return 'en';
+    if (lower.startsWith('zh')) {
+      return (lower.includes('hant') || lower.includes('-tw') || lower.includes('-hk') || lower.includes('-mo'))
+        ? 'zh-tw'
+        : 'zh-cn';
+    }
+    if (lower.startsWith('pt')) return 'pt-br';
+    const primary = lower.split('-')[0];
+    return supportedLanguages.includes(primary) ? primary : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
 export function normalizeLanguage(lang: string): string {
   const trimmed = lang.trim();
   if (!trimmed) {
-    return 'zh-cn';
+    return detectSystemLanguage();
   }
 
   if (languageAliases[trimmed]) {
@@ -100,9 +118,10 @@ async function ensureLanguageResources(lang: string): Promise<string> {
 
 function getSavedLanguage(): string {
   try {
-    return resolveSupportedLanguage(localStorage.getItem('app-language') || 'en');
+    const saved = localStorage.getItem('app-language');
+    return resolveSupportedLanguage(saved || detectSystemLanguage());
   } catch {
-    return 'en';
+    return detectSystemLanguage();
   }
 }
 
@@ -188,7 +207,7 @@ export async function changeLanguage(lang: string): Promise<void> {
  * 获取当前语言
  */
 export function getCurrentLanguage(): string {
-  return normalizeLanguage(i18n.language || 'zh-CN');
+  return normalizeLanguage(i18n.language || detectSystemLanguage());
 }
 
 export default i18n;
