@@ -2,6 +2,11 @@ import i18n from 'i18next';
 
 const EN_OVERRIDES = {
   nav: { dashboard: 'Overview' },
+  overview: {
+    refreshAll: 'Refresh All',
+    refreshingAll: 'Refreshing...',
+    refreshAllTooltip: 'Refresh quotas for all visible platforms and AxonHub',
+  },
   settings: {
     override: {
       title: 'Override Config (Minimal UI & Default Layout)',
@@ -85,6 +90,11 @@ const EN_OVERRIDES = {
 
 const ZH_OVERRIDES = {
   nav: { dashboard: 'Overview' },
+  overview: {
+    refreshAll: '刷新全部',
+    refreshingAll: '刷新中...',
+    refreshAllTooltip: '一键刷新所有已启用平台与 AxonHub 的配额',
+  },
   settings: {
     override: {
       title: '覆盖配置（精简展示与默认布局）',

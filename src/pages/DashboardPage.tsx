@@ -35,6 +35,7 @@ import { useSponsorStore } from '../stores/useSponsorStore';
 import { useRemoteConfigStore } from '../stores/useRemoteConfigStore';
 import { isDashboardDefaultAllAccounts, subscribeOverrideConfigChanges } from '../override/overrideStore';
 import { useAxonHubDashboardCards } from '../override/axonhub/AxonHubDashboardCards';
+import { DashboardRefreshAllButton } from '../override/DashboardRefreshAllButton';
 import {
   API_RELAY_LAYOUT_ENTRY_ID,
   ApiRelayLayoutEntryId,
@@ -3731,6 +3732,7 @@ export function DashboardPage({
           <ManualHelpIconButton className="header-action-btn dashboard-manual-btn dashboard-title-manual-btn" />
         </div>
         <div className="dashboard-top-actions">
+          <DashboardRefreshAllButton />
           <button type="button" className="header-action-btn" onClick={() => setShowAllAccounts((current) => !current)}>
             <span>{t(showAllAccounts ? 'common.back' : 'dashboard.viewAllAccounts')}</span>
           </button>
