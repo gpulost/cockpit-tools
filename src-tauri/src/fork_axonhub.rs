@@ -240,7 +240,13 @@ fn merge_accounts(
         let (models, models_status, models_error) = match checks.get(&key.id) {
             Some(ModelsCheck::Ok(list)) => (Some(list.clone()), "ok".to_string(), None),
             Some(ModelsCheck::Invalid(err)) => (None, "invalid".to_string(), Some(err.clone())),
-            Some(ModelsCheck::Error(err)) => (None, "error".to_string(), Some(err.clone())),
+            Some(ModelsCheck::Error(err)) => {
+                if let Some(remote_models) = matched.and_then(|m| m.models.clone()) {
+                    (Some(remote_models), "remote".to_string(), None)
+                } else {
+                    (None, "error".to_string(), Some(err.clone()))
+                }
+            }
             Some(ModelsCheck::Skipped) | None => (
                 matched.and_then(|m| m.models.clone()),
                 if matched.and_then(|m| m.models.as_ref()).is_some() { "remote" } else { "skipped" }.to_string(),
@@ -584,6 +590,33 @@ mod tests {
         assert_eq!(merged[2].source, "remote");
         assert_eq!(merged[2].name, "beta");
         assert_eq!(merged[2].key_id, None);
+    }
+
+    #[test]
+    fn falls_back_to_remote_models_when_direct_model_check_errors() {
+        let keys = vec![
+            key("1", "lk", "ah-xxxxxxxxxxxxxxxxaaaa1111"),
+            key("2", "local-only", "ah-yyyyyyyyyyyyyyyycccc3333"),
+        ];
+        let mut checks = HashMap::new();
+        checks.insert("1".to_string(), ModelsCheck::Error("TLS handshake failed".into()));
+        checks.insert("2".to_string(), ModelsCheck::Error("TLS handshake failed".into()));
+        let remote = vec![RemoteAccount {
+            name: "lk".into(),
+            suffix: "aaaa1111".into(),
+            remaining: Some(73.48),
+            quota_type: Some("cost".into()),
+            models: Some(vec!["m1".into(), "m2".into()]),
+            models_status: Some("ok".into()),
+            ..Default::default()
+        }];
+        let merged = merge_accounts(&keys, &checks, &remote);
+        assert_eq!(merged[0].models_status, "remote");
+        assert_eq!(merged[0].models_error, None);
+        assert_eq!(merged[0].models, Some(vec!["m1".into(), "m2".into()]));
+        assert_eq!(merged[1].models_status, "error");
+        assert_eq!(merged[1].models, None);
+        assert!(merged[1].models_error.is_some());
     }
 
     #[test]
