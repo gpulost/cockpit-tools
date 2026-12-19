@@ -377,8 +377,10 @@ export function getClaudeUsage(account: ClaudeAccount): {
   };
 }
 
+import { formatResetAbsoluteUtc8 } from '../override/formatResetUtc8';
+
 export function formatClaudeResetTime(value?: number | null): string {
   if (!value || !Number.isFinite(value)) return '';
   const seconds = value > 10_000_000_000 ? Math.floor(value / 1000) : Math.floor(value);
-  return new Date(seconds * 1000).toLocaleString();
+  return formatResetAbsoluteUtc8(new Date(seconds * 1000));
 }

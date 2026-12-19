@@ -1731,6 +1731,8 @@ export function getCodexQuotaWindows(
   ];
 }
 
+import { formatResetAbsoluteUtc8 } from "../override/formatResetUtc8";
+
 /** 格式化重置时间显示（相对时间 + 绝对时间） */
 export function formatCodexResetTime(
   resetTime: number | undefined,
@@ -1763,14 +1765,5 @@ export function formatCodexResetTimeAbsolute(
   resetTime: number | undefined,
 ): string {
   if (!resetTime) return "";
-
-  const resetDate = new Date(resetTime * 1000);
-
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const month = pad(resetDate.getMonth() + 1);
-  const day = pad(resetDate.getDate());
-  const hours = pad(resetDate.getHours());
-  const minutes = pad(resetDate.getMinutes());
-
-  return `${month}/${day} ${hours}:${minutes}`;
+  return formatResetAbsoluteUtc8(new Date(resetTime * 1000));
 }

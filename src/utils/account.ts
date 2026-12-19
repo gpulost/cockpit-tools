@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { Account, AgyCliDiagnostic, QuotaData } from '../types/account';
+import { formatResetAbsoluteUtc8 } from '../override/formatResetUtc8';
 import {
   AUTH_RECOMMENDED_LABELS,
   getAntigravityDisplayModelsFromQuota,
@@ -259,13 +260,7 @@ export function formatResetTime(resetTime: string, t: Translate): string {
 export function formatResetTimeAbsolute(resetTime: string): string {
   if (!resetTime) return '';
   const reset = new Date(resetTime);
-  if (Number.isNaN(reset.getTime())) return '';
-  const pad = (value: number) => String(value).padStart(2, '0');
-  const month = pad(reset.getMonth() + 1);
-  const day = pad(reset.getDate());
-  const hours = pad(reset.getHours());
-  const minutes = pad(reset.getMinutes());
-  return `${month}/${day} ${hours}:${minutes}`;
+  return formatResetAbsoluteUtc8(reset);
 }
 
 export function formatResetTimeDisplay(resetTime: string, t: Translate): string {
